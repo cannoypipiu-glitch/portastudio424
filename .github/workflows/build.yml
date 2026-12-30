@@ -1,0 +1,28 @@
+name: Build Portastudio 424 VST3
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Clone JUCE Framework
+        run: git clone --depth 1 --branch 8.0.4 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configure CMake
+        run: cmake -B build -A x64
+
+      - name: Build VST3 Plugin
+        run: cmake --build build --config Release --target Portastudio424_VST3
+
+      - name: Upload VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Portastudio424-Windows-VST3
+          path: build/Portastudio424_artefacts/Release/VST3/Portastudio 424.vst3
